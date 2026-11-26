@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
-import Navbar from "./components/navbar";
-import Footer from "./components/footer";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import CarList from "./pages/cars/CarList";
 import CarDetail from "./pages/cars/CarDetails";
