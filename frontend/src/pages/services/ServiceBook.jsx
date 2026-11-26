@@ -5,8 +5,25 @@ import { listServices } from "../../lib/services";
 import { useList } from "../../lib/api";
 import { sampleServices } from "../../data/sample";
 
-// Use the same WhatsApp number as in Contact.jsx
-const WHATSAPP = "2348000000000";
+// WhatsApp number, same as in Contact.jsx
+const WHATSAPP = "2349023171386";
+
+// Number that receives the text message, international format, no + sign
+const SMS_NUMBER = "2348030957973";
+
+function buildMessage(form) {
+  return [
+    "Hello Ekas Auto, I'd like to book a service.",
+    "",
+    `Service: ${form.service}`,
+    `Name: ${form.name}`,
+    `Phone: ${form.phone}`,
+    `Car: ${form.car}`,
+    `Preferred date: ${form.date}`,
+    `Preferred time: ${form.time}`,
+    `Notes: ${form.notes || "None"}`,
+  ].join("\n");
+}
 
 export default function ServiceBook() {
   const [params] = useSearchParams();
@@ -25,22 +42,19 @@ export default function ServiceBook() {
 
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  function submit(e) {
+ 
+  function sendWhatsApp(e) {
     e.preventDefault();
-    const text = [
-      "Hello Ekas Auto, I'd like to book a service.",
-      "",
-      `Service: ${form.service}`,
-      `Name: ${form.name}`,
-      `Phone: ${form.phone}`,
-      `Car: ${form.car}`,
-      `Preferred date: ${form.date}`,
-      `Preferred time: ${form.time}`,
-      `Notes: ${form.notes || "None"}`,
-    ].join("\n");
-
-    window.open(`https://wa.me/D6VPNENSTFZ5M1}`, "_blank", "noopener");
+    const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(buildMessage(form))}`;
+    window.open(url, "_blank", "noopener");
     setSent(true);
+  }
+
+  function sendText(e) {
+    const formEl = e.currentTarget.form;
+    if (!formEl.reportValidity()) return;
+    const body = encodeURIComponent(buildMessage(form));
+    window.location.href = `sms:+${SMS_NUMBER}?body=${body}`;
   }
 
   if (sent) {
@@ -67,12 +81,12 @@ export default function ServiceBook() {
       <Reveal className="head">
         <p className="eyebrow">Book a service</p>
         <h2 className="gold-text">Reserve your appointment</h2>
-        <p>Tell us what your car needs and when suits you. We confirm by WhatsApp.</p>
+        <p>Tell us what your car needs and when suits you. We confirm by WhatsApp or text.</p>
       </Reveal>
 
       <div className="gold-rule" />
 
-      <form className="form" onSubmit={submit}>
+      <form className="form" onSubmit={sendWhatsApp}>
         <div>
           <label htmlFor="service">Service</label>
           <select id="service" name="service" value={form.service} onChange={set} required>
@@ -116,8 +130,13 @@ export default function ServiceBook() {
         </div>
 
         <button className="btn btn-gold" type="submit">
-          Send booking on WhatsApp <span className="arrow">→</span>
+          Send on WhatsApp <span className="arrow">→</span>
         </button>
+
+        <button className="btn btn-ghost" type="button" onClick={sendText}>
+          Send by text
+        </button>
+
         <Link className="btn btn-ghost" to="/services" style={{ justifyContent: "center" }}>
           Back to services
         </Link>
