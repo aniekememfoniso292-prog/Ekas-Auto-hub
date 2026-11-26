@@ -145,7 +145,7 @@ export default function ProductDetail() {
             {inStock ? (
               <a
                 className="btn btn-gold"
-                href={`https://wa.me/${WHATSAPP}?text=${message}`}
+                href={`https://wa.me/D6VPNENSTFZ5M1?text=${message}`}
                 target="_blank"
                 rel="noreferrer"
               >

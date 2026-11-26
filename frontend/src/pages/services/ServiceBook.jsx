@@ -39,7 +39,7 @@ export default function ServiceBook() {
       `Notes: ${form.notes || "None"}`,
     ].join("\n");
 
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    window.open(`https://wa.me/D6VPNENSTFZ5M1}`, "_blank", "noopener");
     setSent(true);
   }
 
