@@ -8,15 +8,15 @@ const {
     updateCar,
     deleteCar
 } = require('../controllers/carControllers');
-const {protect, adminRole} = require("../middlewares/authMiddlewares");
+const {protect, adminOnly} = require("../middlewares/authMiddlewares");
 
 router.route('/')
 .get(getCars)
-.post(protect, adminRole, createCar);
+.post(protect, adminOnly, createCar);
 
 router.route('/:id')
 .get(getCarById)
-.put(protect, adminRole, updateCar)
-.delete(protect, adminRole, deleteCar);
+.put(protect, adminOnly, updateCar)
+.delete(protect, adminOnly, deleteCar);
 
 module.exports = router

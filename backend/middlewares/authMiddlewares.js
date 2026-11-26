@@ -22,7 +22,7 @@ exports.protect = async (req, res, next) => {
 };
 
 
-exports.adminRole = (...roles) => {
+exports.adminOnly= (...roles) => {
   return (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({ success: false, error: "Authentication required" });

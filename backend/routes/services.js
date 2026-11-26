@@ -7,16 +7,16 @@ const {
     updateService,
     deleteService
 } = require('../controllers/servicesControllers');
-const {protect, adminRole} = require("../middlewares/authMiddlewares");
+const {protect, adminOnly} = require("../middlewares/authMiddlewares");
 
 router.route('/')
 .get(getServices)
-.post(protect, adminRole, createService);
+.post(protect, adminOnly, createService);
 
 router.route('/:id')
 .get(getServiceById)
-.put(protect, adminRole, updateService)
-.delete(protect, adminRole, deleteService);
+.put(protect, adminOnly, updateService)
+.delete(protect, adminOnly, deleteService);
 
 
 module.exports = router

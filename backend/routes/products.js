@@ -7,15 +7,15 @@ const {
     updateProduct,
     deleteProduct
 } = require('../controllers/productsControllers');
-const {protect, adminRole} = require("../middlewares/authMiddlewares");
+const {protect, adminOnly} = require("../middlewares/authMiddlewares");
 
 router.route('/')
 .get(getProducts)
-.post(protect, adminRole, createProduct);
+.post(protect, adminOnly, createProduct);
 
 router.route('/:id')
 .get(getProductById)
-.put(protect, adminRole, updateProduct)
-.delete(protect, adminRole, deleteProduct);
+.put(protect, adminOnly, updateProduct)
+.delete(protect, adminOnly, deleteProduct);
 
 module.exports = router

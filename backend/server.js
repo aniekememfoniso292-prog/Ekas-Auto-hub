@@ -2,7 +2,6 @@ require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
-const dotenv = require('dotenv');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
@@ -24,10 +23,13 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/cars', require('./routes/car'));
-app.use('/api/rides', require('./routes/Rides'));
+app.use('/api/rides', require('./routes/rides'));
 app.use('/api/services', require('./routes/services'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/users', require('./Routes/User'));
+app.use('/api/bookings', require('./routes/booking'));
+app.use('/api/messages', require('./routes/message'));
+app.use('/api/orders', require('./routes/order'));
 
 app.use((req, res) => {
     res.status(404).json({ success: false, message: 'Route not found' });

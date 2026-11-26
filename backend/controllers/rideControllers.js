@@ -1,80 +1,101 @@
 const Ride = require('../models/Ride');
+const { sendError } = require('../lib/helpers');
 
-const canAccessRide = (user, ride) => {
-    return user.role === 'admin' || ride.user.toString() === user._id.toString();
-}
+
+const canAccess = (ride, user) =>
+user.role === 'admin' || (ride.user && ride.user.toString() === user.id);
+
+
 exports.getRides = async (req, res) => {
-    try{
-        const filter = req.user.role === 'admin' ? {} : { user: req.user._id };
-        const Rides = await Ride.find(filter).sort({ createdAt: -1});
-        res.status(200).json({ success: true, count:Rides.length, data: Rides});
-    }catch (error) {
-    res.status(500).json({ success: false, message: error.message});
-    }
+  try {
+    const filter = req.user.role === 'admin' ? {} : { user: req.user.id };
+    const rides = await Ride.find(filter).sort({ createdAt: -1 });
+    res.status(200).json({ success: true, count: rides.length, data: rides });
+  } catch (error) {
+    sendError(res, error);
+  }
 };
-
 
 exports.getRideById = async (req, res) => {
-    try{
-        const Ride = await Ride.findById(req.params.id);
-        if(!Ride) 
-        return res.status(404).json({ success: false, message: 'Ride not found'});
-        if (!canAccessRide(req.user, Ride)) {
-            return res.status(403).json({ success: false, message: 'Access denied' });
-        }
-        res.status(200).json({ success: true, data: Ride});   
-    } catch (error) {
-        res.status(500).json({ success: false, message: error.message});
+  try {
+    const ride = await Ride.findById(req.params.id);
+    if (!ride) return res.status(404).json({ success: false, message: 'Ride not found' });
+    if (!canAccess(ride, req.user)) {
+      return res.status(403).json({ success: false, message: 'You cannot view this ride' });
     }
+    res.status(200).json({ success: true, data: ride });
+  } catch (error) {
+    sendError(res, error);
+  }
 };
+
 
 exports.createRide = async (req, res) => {
-    try{
-        const Ride = await Ride.create({ ...req.body, user: req.user._id }); 
-        res.status(201).json({ success: true, data: Ride});
-    } catch (error) {
-        if(error.name === 'validationError') {
-            return res.status(400).json({ success: false, message: error.message});
-        }
-        res.status(500).json({ success: false, message: error.message});
-    }
+  try {
+    const { pickup, destination, rideType } = req.body;
+    const ride = await Ride.create({
+      pickup,
+      destination,
+      rideType,
+      user: req.user.id,
+    });
+    res.status(201).json({ success: true, data: ride });
+  } catch (error) {
+    sendError(res, error);
+  }
 };
 
+
 exports.updateRide = async (req, res) => {
-    try{
-        const Ride = await Ride.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true});
-        if(!Ride) 
-        return res.status(404).json({ success: false, message: 'Ride not found'});
-        if (!canAccessRide(req.user, Ride)) {
-            return res.status(403).json({ success: false, message: 'Access denied' });
-        }
-        const isAdmin = req.user.role === 'admin';
-        if (!isAdmin && Ride.status !== 'Pending') {
-            return res.status(404).json({ success: false, message: 'Only pending rides can be updated' });
-        }
-        const allowedFields = isAdmin ? ['pickup', 'destination', 'price', 'status'] : ['pickup', 'destination', 'price'];
-        allowedFields.forEach(field => {
-            if (req.body[field] !== undefined) {
-                Ride[field] = req.body[field];
-            }
-        });
-        await Ride.save();
-        res.status(200).json({ success: true, data: Ride});   
-    } catch (error) {
-        res.status(400).json({ success: false, message: error.message});
+  try {
+    const ride = await Ride.findById(req.params.id);
+    if (!ride) return res.status(404).json({ success: false, message: 'Ride not found' });
+    if (!canAccess(ride, req.user)) {
+      return res.status(403).json({ success: false, message: 'You cannot change this ride' });
     }
+
+    const isAdmin = req.user.role === 'admin';
+    if (!isAdmin && ride.status !== 'pending') {
+      return res.status(400).json({ success: false, message: 'Only pending rides can be changed' });
+    }
+
+    const allowed = isAdmin
+      ? ['pickup', 'destination', 'rideType', 'price', 'status']
+      : ['pickup', 'destination'];
+
+    allowed.forEach((field) => {
+      if (req.body[field] !== undefined) ride[field] = req.body[field];
+    });
+
+    await ride.save();
+    res.status(200).json({ success: true, data: ride });
+  } catch (error) {
+    sendError(res, error);
+  }
+};
+
+
+exports.setRideStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+    const ride = await Ride.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true, runValidators: true }
+    );
+    if (!ride) return res.status(404).json({ success: false, message: 'Ride not found' });
+    res.status(200).json({ success: true, data: ride });
+  } catch (error) {
+    sendError(res, error);
+  }
 };
 
 exports.deleteRide = async (req, res) => {
-    try{
-        const Ride = await Ride.findByIdAndDelete(req.params.id);
-        if(!Ride) 
-        return res.status(404).json({ success: false, message: 'Ride not found'});
-        if (!canAccessRide(req.user, Ride)) {
-            return res.status(403).json({ success: false, message: 'Access denied' });
-        }
-        res.status(200).json({ success: true, message: 'Ride deleted'});   
-    } catch (error) {
-        res.status(500).json({ success: false, message: error.message});
-    }
-}
+  try {
+    const ride = await Ride.findByIdAndDelete(req.params.id);
+    if (!ride) return res.status(404).json({ success: false, message: 'Ride not found' });
+    res.status(200).json({ success: true, message: 'Ride deleted' });
+  } catch (error) {
+    sendError(res, error);
+  }
+};
