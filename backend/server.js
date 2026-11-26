@@ -26,7 +26,7 @@ app.use('/api/cars', require('./routes/car'));
 app.use('/api/rides', require('./routes/rides'));
 app.use('/api/services', require('./routes/services'));
 app.use('/api/products', require('./routes/products'));
-app.use('/api/users', require('./Routes/User'));
+app.use('/api/users', require('./routes/user'));
 app.use('/api/bookings', require('./routes/booking'));
 app.use('/api/messages', require('./routes/message'));
 app.use('/api/orders', require('./routes/order'));
