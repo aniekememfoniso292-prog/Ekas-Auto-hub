@@ -4,7 +4,7 @@ import Reveal from "../components/Reveal";
 const CONTACT = {
   phone: "+234 8030957973",
   email: "aniekememfoniso292@gmail.com",
-  whatsapp: "+234 9023171386",
+  whatsapp: "2349023171386",
   address: "owerri, imo state, Nigeria",
   hours: "Mon – friday, 9am – 6pm",
 };
