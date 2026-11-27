@@ -1,67 +1,26 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal";
-import { request } from "../lib/api";
-import { WHATSAPP, CONTACT } from "../lib/contact";
 
-const emptyForm = { name: "", email: "", message: "" };
+const CONTACT = {
+  phone: "+234 8030957973",
+  email: "aniekememfoniso292@gmail.com",
+  whatsapp: "2349023171386",
+  address: "owerri, imo state, Nigeria",
+  hours: "Mon – friday, 9am – 6pm",
+};
 
-function buildWhatsAppMessage(form) {
-  return [
-    "Hello Ekas Auto, I'd like to get in touch.",
-    "",
-    `Name: ${form.name}`,
-    `Email: ${form.email}`,
-    `Message: ${form.message}`,
-  ].join("\n");
-}
+
 
 export default function Contact() {
-  const [form, setForm] = useState(emptyForm);
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
-  const [error, setError] = useState("");
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [sent, setSent] = useState(false);
 
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  async function submit(e) {
+  function submit(e) {
     e.preventDefault();
-
-
-    const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(buildWhatsAppMessage(form))}`;
-    window.open(url, "_blank", "noopener");
-
- 
-    setStatus("sending");
-    setError("");
-    try {
-      await request("/messages", { method: "POST", body: form });
-      setForm(emptyForm);
-      setStatus("sent");
-    } catch (err) {
-      setError(err.message || "We could not save your message. It was still sent on WhatsApp.");
-      setStatus("error");
-    }
-  }
-
-  if (status === "sent") {
-    return (
-      <section className="page container">
-        <Reveal className="thanks">
-          <p className="eyebrow">Message received</p>
-          <h2 className="gold-text">Thank you. We have your message.</h2>
-          <p>We reply within one working day. If WhatsApp did not open, use the button below.</p>
-        </Reveal>
-        <div className="btn-row">
-          <button className="btn btn-gold" onClick={() => setStatus("idle")}>Send another message</button>
-          <a className="btn btn-ghost" href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer">
-            Open WhatsApp
-          </a>
-        </div>
-        <div style={{ marginTop: 28 }}>
-          <Link className="btn btn-ghost" to="/">Back home</Link>
-        </div>
-      </section>
-    );
+    setSent(true);
+    setForm({ name: "", email: "", message: "" });
   }
 
   return (
@@ -75,50 +34,51 @@ export default function Contact() {
       <div className="gold-rule" />
 
       <div className="contact-grid">
-        <div className="contact-info">
+        <form className="form" onSubmit={submit}>
           <div>
-            <p className="label">Phone</p>
-            <p>{CONTACT.phone}</p>
-          </div>
-          <div>
-            <p className="label">Email</p>
-            <p>{CONTACT.email}</p>
-          </div>
-          <div>
-            <p className="label">Address</p>
-            <p>{CONTACT.address}</p>
-          </div>
-          <div>
-            <p className="label">Hours</p>
-            <p>{CONTACT.hours}</p>
-          </div>
-          <div className="contact-actions">
-            <a className="btn btn-ghost" href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer">
-              Chat on WhatsApp
-            </a>
-          </div>
-        </div>
-
-        <form className="contact-form" onSubmit={submit}>
-          <div>
-            <label htmlFor="name">Your name</label>
-            <input id="name" name="name" value={form.name} onChange={set} disabled={status === "sending"} required />
+            <label htmlFor="name">Name</label>
+            <input id="name" name="name" value={form.name} onChange={set} required />
           </div>
           <div>
             <label htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" value={form.email} onChange={set} disabled={status === "sending"} required />
+            <input id="email" name="email" type="email" value={form.email} onChange={set} required />
           </div>
           <div>
             <label htmlFor="message">Message</label>
-            <textarea id="message" name="message" rows={5} value={form.message} onChange={set} disabled={status === "sending"} required />
+            <textarea id="message" name="message" rows={5} value={form.message} onChange={set} required />
           </div>
-
-          {status === "error" && <div className="notice">{error}</div>}
-
-          <button className="btn btn-gold" type="submit" disabled={status === "sending"}>
-            {status === "sending" ? "Sending…" : "Send message"} <span className="arrow">→</span>
+          <button className="btn btn-gold" type="submit">
+            Send message <span className="arrow">→</span>
           </button>
+          {sent && <div className="notice ok">Thanks. We will get back to you shortly.</div>}
         </form>
+
+        <div className="contact-info">
+          <div className="info-row">
+            <span>Phone</span>
+            <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</a>
+          </div>
+          <div className="info-row">
+            <span>Email</span>
+            <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+          </div>
+          <div className="info-row">
+            <span>Address</span>
+            <p>{CONTACT.address}</p>
+          </div>
+          <div className="info-row">
+            <span>Hours</span>
+            <p>{CONTACT.hours}</p>
+          </div>
+          <a
+            className="btn btn-gold whatsapp"
+            href={`https://wa.me/${CONTACT.whatsapp}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Chat on WhatsApp <span className="arrow">→</span>
+          </a>
+        </div>
       </div>
     </section>
   );
