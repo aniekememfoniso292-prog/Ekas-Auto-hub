@@ -2,15 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal";
 import { request } from "../lib/api";
-
-const CONTACT = {
-  phone: "+234 902 317 1386",
-  email: "aniekememfoniso292@gmail.com",
-  address: "imo State, Nigeria",
-  hours: "Mon-Fri 9am-6pm",
-};
-
-const WHATSAPP = "2349023171386"; 
+import { WHATSAPP, CONTACT } from "../lib/contact";
 
 const emptyForm = { name: "", email: "", message: "" };
 
@@ -26,7 +18,7 @@ function buildWhatsAppMessage(form) {
 
 export default function Contact() {
   const [form, setForm] = useState(emptyForm);
-  const [status, setStatus] = useState("idle"); 
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [error, setError] = useState("");
 
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -34,7 +26,7 @@ export default function Contact() {
   async function submit(e) {
     e.preventDefault();
 
-  
+
     const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(buildWhatsAppMessage(form))}`;
     window.open(url, "_blank", "noopener");
 

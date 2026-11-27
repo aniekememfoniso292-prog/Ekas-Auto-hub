@@ -60,7 +60,6 @@ export default function ProductDetail() {
     );
   }
 
-  // Products without a stock number are treated as available, up to 10 at a time
   const max = product.stock != null ? Number(product.stock) : 10;
   const inStock = max > 0;
   const quantity = Math.min(qty, Math.max(max, 1));
@@ -145,7 +144,7 @@ export default function ProductDetail() {
             {inStock ? (
               <a
                 className="btn btn-gold"
-                href={`https://wa.me/D6VPNENSTFZ5M1?text=${message}`}
+                href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`}
                 target="_blank"
                 rel="noreferrer"
               >
