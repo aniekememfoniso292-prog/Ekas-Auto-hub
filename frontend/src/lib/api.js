@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
-// One helper for every request. Adds the token and throws readable errors.
 export async function request(path, { method = "GET", body, token } = {}) {
   const res = await fetch(`${BASE}/api${path}`, {
     method,
@@ -17,7 +16,7 @@ export async function request(path, { method = "GET", body, token } = {}) {
   return data;
 }
 
-// Loads a list from the backend. Shows sample data if the request fails or the list is empty.
+
 export function useList(load, fallback) {
   const [state, setState] = useState({ items: fallback, demo: true, loading: true });
 
@@ -35,7 +34,6 @@ export function useList(load, fallback) {
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return state;

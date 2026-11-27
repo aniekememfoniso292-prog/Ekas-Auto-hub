@@ -28,7 +28,6 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the phone menu when the page changes
   useEffect(() => setOpen(false), [pathname]);
 
   return (

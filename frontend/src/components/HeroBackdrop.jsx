@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-// A faded car photo that sits behind the hero text
+
 export default function HeroBackdrop({ src = "/cars/hero-car.jpg", alt = "" }) {
   const reduce = useReducedMotion();
   const [failed, setFailed] = useState(false);
