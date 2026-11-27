@@ -4,11 +4,8 @@ import { motion } from "framer-motion";
 import CarImage from "../../components/CarImage";
 import Reveal from "../../components/Reveal";
 import { getProduct } from "../../lib/products";
+import { WHATSAPP } from "../../lib/contact";
 import { sampleProducts } from "../../data/sample";
-
-
-const WHATSAPP = "2349023171386";
-const ease = [0.22, 1, 0.36, 1];
 
 const buySteps = [
   { n: "01", t: "Choose your quantity", d: "Pick how many you need. The total updates as you change it." },
@@ -17,7 +14,21 @@ const buySteps = [
   { n: "04", t: "Collect or deliver", d: "Pick it up, or we arrange delivery once payment is confirmed." },
 ];
 
+const ease = [0.22, 1, 0.36, 1];
+
 const money = (n) => `$${Number(n).toLocaleString()}`;
+
+// Builds the order text. It is encoded once, below, when the link is made.
+function buildOrderMessage(product, quantity, total) {
+  return [
+    "Hello Ekas Auto, I'd like to place an order.",
+    "",
+    `Product: ${product.name}`,
+    `Quantity: ${quantity}`,
+    `Price each: ${money(product.price)}`,
+    `Total: ${money(total)}`,
+  ].join("\n");
+}
 
 function findSample(id) {
   return sampleProducts.find((p) => String(p.id) === String(id)) || null;
@@ -60,14 +71,15 @@ export default function ProductDetail() {
     );
   }
 
+  // Products without a stock number are treated as available, up to 10 at a time
   const max = product.stock != null ? Number(product.stock) : 10;
   const inStock = max > 0;
   const quantity = Math.min(qty, Math.max(max, 1));
   const total = Number(product.price) * quantity;
 
-  const message = encodeURIComponent(
-    `Hello Ekas Auto, I'd like to order ${quantity} x ${product.name} (${money(total)} total). Please confirm availability and payment details.`
-  );
+  const orderLink = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
+    buildOrderMessage(product, quantity, total)
+  )}`;
 
   const stockLabel = !inStock ? "Out of stock" : max <= 5 ? `Only ${max} left` : "In stock";
 
@@ -103,7 +115,7 @@ export default function ProductDetail() {
           <h1 className="gold-text">{product.name}</h1>
           <p className="detail-price">{money(product.price)}</p>
           <p className="product-desc">
-            {product.description || "A quality product, chosen to look after every ."}
+            {product.description || "A quality product, chosen to look after every build."}
           </p>
 
           <span className="stock-tag">{stockLabel}</span>
@@ -142,12 +154,7 @@ export default function ProductDetail() {
 
           <div className="btn-row">
             {inStock ? (
-              <a
-                className="btn btn-gold"
-                href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a className="btn btn-gold" href={orderLink} target="_blank" rel="noreferrer">
                 Order on WhatsApp <span className="arrow">→</span>
               </a>
             ) : (
